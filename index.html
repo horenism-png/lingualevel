@@ -75,6 +75,10 @@
           </div>
 
           <div class="flex items-center gap-1.5 lg:hidden">
+            <button id="openApiKeyModalMobile" type="button" aria-label="API Key Settings" class="px-2.5 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-key"></i>
+              <span>API Key</span>
+            </button>
             <button id="mobileHeaderCollapseBtn" type="button" aria-label="Toggle Controls" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
               <i id="mobileCollapseIcon" class="fa-solid fa-chevron-up"></i>
               <span id="mobileCollapseText">Hide</span>
@@ -154,11 +158,17 @@
           </div>
         </div>
 
-        <!-- Desktop Dark Mode Toggle -->
-        <button id="themeToggleDesktop" type="button" aria-label="Toggle Dark Mode" class="hidden lg:flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          <i class="fa-solid fa-moon dark:hidden"></i>
-          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
-        </button>
+        <!-- Desktop API Key & Dark Mode Toggles -->
+        <div class="hidden lg:flex items-center gap-2">
+          <button id="openApiKeyModalDesktop" type="button" title="Set Gemini API Key" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i id="apiKeyStatusIcon" class="fa-solid fa-key text-amber-500"></i>
+            <span>API Key</span>
+          </button>
+          <button id="themeToggleDesktop" type="button" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-moon dark:hidden"></i>
+            <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Quick Sample Presets Bar -->
@@ -371,12 +381,50 @@
     </div>
   </div>
 
+  <!-- Modal for Gemini API Key (For GitHub Pages / External Hosting) -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-key text-brand-500"></i>
+          <span>Gemini API Key Setup</span>
+        </h3>
+        <button id="closeApiKeyModalBtn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          When running on <strong>GitHub Pages</strong>, Google requires your own free Gemini API key to translate pages (otherwise Google returns <code>HTTP 403</code>). Your key is saved <strong>only in your browser's local storage</strong> and is never uploaded to GitHub.
+        </p>
+        <ol class="text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4 space-y-1">
+          <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-brand-600 dark:text-brand-400 underline font-semibold">Google AI Studio</a> and click <strong>Create API Key</strong>.</li>
+          <li>Paste the key below (starts with <code>AIza...</code>) and click Save.</li>
+        </ol>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Your Gemini API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-between gap-2">
+        <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">Clear Key</button>
+        <div class="flex gap-2">
+          <button id="cancelApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+          <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. STATE & SAMPLE DATA
     // =========================================================================
-    // Leave empty ("") inside this preview environment, or paste your Google AI Studio key here when hosting on GitHub Pages
-    const GEMINI_API_KEY = "";
+    const STORAGE_KEY_API = 'lingualevel_gemini_api_key';
+
+    function getGeminiApiKey() {
+      return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+    }
 
     const CEFR_DESCRIPTIONS = {
       A1: '<strong>A1 (Beginner):</strong> Very basic phrases, present tense, concrete nouns, and ultra-short sentences.',
@@ -493,7 +541,7 @@
         : 'fa-solid fa-circle-check text-emerald-400';
       banner.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 5000);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 6000);
     }
 
     document.getElementById('closeToastBtn').addEventListener('click', () => {
@@ -566,6 +614,11 @@
         cleaned = 'https://' + cleaned;
       }
       return cleaned;
+    }
+
+    function isRunningExternally() {
+      const host = window.location.hostname;
+      return host.includes('github.io') || (host && !host.includes('googleusercontent') && !host.includes('localhost') && !host.includes('127.0.0.1'));
     }
 
     async function fetchWebPageContent(rawUrl) {
@@ -653,7 +706,12 @@
       }
 
       // Strategy 2: Reconstruct article from URL & slug keywords via Gemini if site blocks CORS
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey && isRunningExternally()) {
+        throw new Error('MISSING_API_KEY');
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
       const extractPayload = {
         contents: [{
           parts: [{
@@ -703,17 +761,22 @@
       throw new Error('Could not load this page.');
     }
 
-    async function fetchWithRetry(url, options, maxRetries = 3) {
+    async function fetchWithRetry(url, options, maxRetries = 2) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
           const response = await fetch(url, options);
           if (!response.ok) {
+            if (response.status === 403 || response.status === 400) {
+              throw new Error(`HTTP_${response.status}`);
+            }
             throw new Error(`HTTP ${response.status}`);
           }
           return await response.json();
         } catch (err) {
-          if (attempt === maxRetries) throw err;
+          if (err.message === 'HTTP_403' || err.message === 'HTTP_400' || attempt === maxRetries) {
+            throw err;
+          }
           await new Promise(res => setTimeout(res, delay));
           delay *= 2;
         }
@@ -721,7 +784,12 @@
     }
 
     async function adaptArticleWithGemini(article, targetLanguage, cefrLevel) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey && isRunningExternally()) {
+        throw new Error('MISSING_API_KEY');
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
       const systemPrompt = `You are an expert language teacher and CEFR curriculum designer.
 Your task is to translate and adapt an entire web page article into ${targetLanguage} strictly calibrated to CEFR level ${cefrLevel}.
@@ -848,11 +916,17 @@ Preserve the factual meaning of every paragraph while rewriting the grammar and 
         showToast(`Page successfully translated & adapted to ${targetLang} (${level})!`);
       } catch (err) {
         console.error(err);
-        setStatus('Extraction / Adaptation Error', 'error');
-        showToast(
-          `${err.message} Tip: Click "Paste Text" in the URL bar to paste any article directly.`,
-          true
-        );
+        if (err.message === 'MISSING_API_KEY' || err.message === 'HTTP_403' || err.message === 'HTTP_400') {
+          setStatus('API Key Needed', 'error');
+          openApiKeyModal();
+          showToast('Please enter your free Google Gemini API Key to translate on GitHub Pages.', true);
+        } else {
+          setStatus('Extraction / Adaptation Error', 'error');
+          showToast(
+            `${err.message} Tip: Click "Paste Text" in the URL bar to paste any article directly.`,
+            true
+          );
+        }
       } finally {
         loadingOverlay.classList.add('hidden');
         translatePageBtn.disabled = false;
@@ -861,11 +935,57 @@ Preserve the factual meaning of every paragraph while rewriting the grammar and 
     }
 
     // =========================================================================
-    // 6. EVENT LISTENERS
+    // 6. EVENT LISTENERS & API KEY MODAL
     // =========================================================================
+    const apiKeyModal = document.getElementById('apiKeyModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+
+    function openApiKeyModal() {
+      apiKeyInput.value = getGeminiApiKey();
+      apiKeyModal.classList.remove('hidden');
+      apiKeyInput.focus();
+    }
+
+    function closeApiKeyModal() {
+      apiKeyModal.classList.add('hidden');
+    }
+
+    function updateApiKeyIndicator() {
+      const hasKey = Boolean(getGeminiApiKey());
+      const desktopIcon = document.getElementById('apiKeyStatusIcon');
+      if (desktopIcon) {
+        desktopIcon.className = hasKey
+          ? 'fa-solid fa-key text-emerald-500'
+          : 'fa-solid fa-key text-amber-500';
+      }
+    }
+
+    document.getElementById('openApiKeyModalDesktop')?.addEventListener('click', openApiKeyModal);
+    document.getElementById('openApiKeyModalMobile')?.addEventListener('click', openApiKeyModal);
+    document.getElementById('closeApiKeyModalBtn').addEventListener('click', closeApiKeyModal);
+    document.getElementById('cancelApiKeyBtn').addEventListener('click', closeApiKeyModal);
+
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        showToast('Please paste a valid Gemini API key first.', true);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_API, val);
+      updateApiKeyIndicator();
+      closeApiKeyModal();
+      showToast('API Key saved to your browser! Click "Adapt Page" to translate.');
+    });
+
+    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_API);
+      apiKeyInput.value = '';
+      updateApiKeyIndicator();
+      showToast('Saved API Key cleared.');
+    });
+
     translatePageBtn.addEventListener('click', () => {
       const inputUrl = normalizeUrl(urlInput.value);
-      // If user kept the same URL, re-adapt the current article (e.g., changed level from A2 to B1)
       const useCurrent = !inputUrl || inputUrl === currentArticle.url;
       runPageAdaptation(useCurrent);
     });
@@ -1063,8 +1183,9 @@ Preserve the factual meaning of every paragraph while rewriting the grammar and 
     document.getElementById('themeToggleDesktop').addEventListener('click', toggleDarkMode);
     document.getElementById('themeToggleMobile').addEventListener('click', toggleDarkMode);
 
-    // Initialize default vocabulary cards on load
+    // Initialize default vocabulary cards & API key indicator on load
     renderVocabCards(INITIAL_VOCAB);
+    updateApiKeyIndicator();
   </script>
 </body>
 </html>
