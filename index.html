@@ -375,6 +375,9 @@
     // =========================================================================
     // 1. STATE & SAMPLE DATA
     // =========================================================================
+    // Leave empty ("") inside this preview environment, or paste your Google AI Studio key here when hosting on GitHub Pages
+    const GEMINI_API_KEY = "";
+
     const CEFR_DESCRIPTIONS = {
       A1: '<strong>A1 (Beginner):</strong> Very basic phrases, present tense, concrete nouns, and ultra-short sentences.',
       A2: '<strong>A2 (Elementary):</strong> Short, clear sentences using everyday high-frequency vocabulary and simple past/future.',
@@ -650,8 +653,7 @@
       }
 
       // Strategy 2: Reconstruct article from URL & slug keywords via Gemini if site blocks CORS
-      const apiKey = "AQ.Ab8RN6JG7XwAc-jGizhQL9NJbnuOagVwS_UX6j14RlKCf5Rj0g";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
       const extractPayload = {
         contents: [{
           parts: [{
@@ -719,8 +721,7 @@
     }
 
     async function adaptArticleWithGemini(article, targetLanguage, cefrLevel) {
-      const apiKey = ""; // Provided automatically in runtime
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
 
       const systemPrompt = `You are an expert language teacher and CEFR curriculum designer.
 Your task is to translate and adapt an entire web page article into ${targetLanguage} strictly calibrated to CEFR level ${cefrLevel}.
@@ -821,17 +822,28 @@ Preserve the factual meaning of every paragraph while rewriting the grammar and 
         // Step 3: Render Adapted Output
         adaptedLevelBadge.textContent = level;
         adaptedLangLabel.textContent = `${targetLang} • Adapted Page`;
-        adaptedCategory.textContent = adapted.adaptedCategory || currentArticle.category;
-        adaptedTitle.textContent = adapted.adaptedTitle;
+        adaptedCategory.textContent = adapted.adaptedCategory || currentArticle.category || 'ADAPTED ARTICLE';
+        adaptedTitle.textContent = adapted.adaptedTitle || currentArticle.title;
         adaptedSubtitle.textContent = adapted.adaptedSubtitle || '';
         adaptedSubtitle.style.display = adapted.adaptedSubtitle ? 'block' : 'none';
         adaptedMeta.textContent = `Adapted to CEFR Level ${level} • ${targetLang}`;
 
-        adaptedBody.innerHTML = adapted.adaptedParagraphs
+        const paragraphsToRender = Array.isArray(adapted.adaptedParagraphs) && adapted.adaptedParagraphs.length > 0
+          ? adapted.adaptedParagraphs
+          : currentArticle.paragraphs;
+
+        adaptedBody.innerHTML = paragraphsToRender
           .map(p => `<p>${escapeHtml(p)}</p>`)
           .join('');
 
-        renderVocabCards(adapted.vocabulary || []);
+        renderVocabCards(Array.isArray(adapted.vocabulary) ? adapted.vocabulary : []);
+
+        // Ensure the Adapted pane is visible on mobile/tablet and scroll to top
+        if (window.innerWidth < 1024 && currentView === 'original') {
+          updateViewMode('adapted');
+        }
+        document.getElementById('adaptedArticleContainer')?.scrollTo({ top: 0, behavior: 'smooth' });
+
         setStatus(`Adapted (${targetLang} • ${level})`, 'ready');
         showToast(`Page successfully translated & adapted to ${targetLang} (${level})!`);
       } catch (err) {
