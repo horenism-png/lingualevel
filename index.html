@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>LinguaLevel — Web Page Translator & CEFR Leveler</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Newsreader for article reading mode -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome for clean icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Hide scrollbar for horizontal preset chips on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col pb-20 lg:pb-0 transition-colors duration-200">
+
+  <!-- Top Navigation & Control Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+        
+        <!-- Brand Logo & Mobile Action Toggles -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-md shrink-0">
+              <i class="fa-solid fa-layer-group text-base"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">LinguaLevel</h1>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">CEFR Web Reader & Translator</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <button id="mobileHeaderCollapseBtn" type="button" aria-label="Toggle Controls" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
+              <i id="mobileCollapseIcon" class="fa-solid fa-chevron-up"></i>
+              <span id="mobileCollapseText">Hide</span>
+            </button>
+            <button id="themeToggleMobile" type="button" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+              <i class="fa-solid fa-moon dark:hidden"></i>
+              <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Mobile Controls Wrapper -->
+        <div id="headerControlsPanel" class="flex flex-col lg:flex-row lg:items-center gap-2.5 flex-1 lg:max-w-4xl lg:ml-6">
+          <!-- Input Mode Switcher & URL Input -->
+          <div class="relative flex-1 flex items-center">
+            <span class="absolute left-3.5 text-slate-400">
+              <i class="fa-solid fa-globe"></i>
+            </span>
+            <input 
+              id="urlInput" 
+              type="url" 
+              inputmode="url"
+              placeholder="Paste website URL (e.g., elpais.com/...)" 
+              value="https://elpais.com/ciencia/2026-12-02/descubren-un-nuevo-ecosistema-submarino.html"
+              class="w-full pl-10 pr-24 py-3 sm:py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition"
+            />
+            <button 
+              id="openPasteModalBtn" 
+              type="button"
+              title="Paste raw article text or HTML instead"
+              class="absolute right-2 px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold rounded-lg bg-slate-200/90 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 transition"
+            >
+              Paste Text
+            </button>
+          </div>
+
+          <!-- Target Language, CEFR Level & Action Button -->
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+            <select 
+              id="targetLangSelect" 
+              aria-label="Target Language"
+              class="w-full sm:w-40 py-3 sm:py-2.5 px-3 text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none transition"
+            >
+              <option value="Spanish" selected>🇪🇸 Spanish</option>
+              <option value="English">🇬🇧 English</option>
+              <option value="French">🇫🇷 French</option>
+              <option value="German">🇩🇪 German</option>
+              <option value="Italian">🇮🇹 Italian</option>
+              <option value="Portuguese">🇵🇹 Portuguese</option>
+              <option value="Japanese">🇯🇵 Japanese</option>
+              <option value="Korean">🇰🇷 Korean</option>
+            </select>
+
+            <!-- CEFR Level Selector -->
+            <select 
+              id="cefrLevelSelect" 
+              aria-label="CEFR Level"
+              class="w-full sm:w-36 py-3 sm:py-2.5 px-3 text-sm font-semibold rounded-xl border border-brand-300 dark:border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 focus:ring-2 focus:ring-brand-500 outline-none transition"
+            >
+              <option value="A1">A1 • Beginner</option>
+              <option value="A2" selected>A2 • Elementary</option>
+              <option value="B1">B1 • Intermediate</option>
+              <option value="B2">B2 • Upper-Int</option>
+              <option value="C1">C1 • Advanced</option>
+              <option value="C2">C2 • Mastery</option>
+            </select>
+
+            <!-- Primary Action Button -->
+            <button 
+              id="translatePageBtn" 
+              type="button"
+              class="col-span-2 sm:col-span-1 px-5 py-3 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm hover:shadow transition flex items-center justify-center gap-2 whitespace-nowrap"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Adapt Page</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Dark Mode Toggle -->
+        <button id="themeToggleDesktop" type="button" aria-label="Toggle Dark Mode" class="hidden lg:flex p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+        </button>
+      </div>
+
+      <!-- Quick Sample Presets Bar -->
+      <div id="samplePresetsBar" class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto text-xs pb-0.5 no-scrollbar">
+        <span class="text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">Samples:</span>
+        <button type="button" data-sample="spanish-news" class="sample-btn px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap transition">
+          🇪🇸 El País (→ A2)
+        </button>
+        <button type="button" data-sample="french-culture" class="sample-btn px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap transition">
+          🇫🇷 Le Monde (→ A2)
+        </button>
+        <button type="button" data-sample="english-tech" class="sample-btn px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900/40 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap transition">
+          🇬🇧 Tech News (→ Spanish B1)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast Banner (Replaces alert) -->
+  <div id="toastBanner" class="hidden fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 sm:max-w-md bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 transition-all">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-brand-400"></i>
+    <p id="toastMessage" class="text-sm font-medium flex-1"></p>
+    <button id="closeToastBtn" type="button" class="text-slate-400 hover:text-white p-1">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+    
+    <!-- View Mode & Stats Toolbar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5 bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Ready to Adapt
+        </span>
+        <span id="levelExplainer" class="text-xs text-slate-600 dark:text-slate-400">
+          <strong>A2 (Elementary):</strong> Short, clear sentences using everyday high-frequency vocabulary.
+        </span>
+      </div>
+
+      <!-- Desktop View Switcher Buttons -->
+      <div class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="viewSplitBtn" type="button" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
+          <i class="fa-solid fa-columns mr-1"></i> Split View
+        </button>
+        <button id="viewAdaptedBtn" type="button" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+          <i class="fa-solid fa-book-open mr-1"></i> Adapted Only
+        </button>
+        <button id="viewVocabBtn" type="button" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+          <i class="fa-solid fa-spell-check mr-1"></i> Key Vocab (<span id="vocabCountBadge">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      
+      <!-- Left Column: Original Website Page Reader -->
+      <section id="originalPane" class="hidden lg:block lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Browser Chrome Mock Header -->
+        <div class="bg-slate-100 dark:bg-slate-800/90 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Original Page</span>
+          </div>
+          <span id="originalDomainLabel" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px]">elpais.com</span>
+        </div>
+
+        <!-- Original Article Content -->
+        <div id="originalArticleContainer" class="p-4 sm:p-8 lg:max-h-[75vh] lg:overflow-y-auto space-y-4">
+          <div class="flex items-center gap-2 text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+            <span id="origCategory">CIENCIA • OCEANOGRAFÍA</span>
+          </div>
+          <h2 id="origTitle" class="font-serif text-xl sm:text-3xl font-bold leading-tight text-slate-900 dark:text-white">
+            Una expedición internacional descubre un ecosistema hidrotermal inédito en las profundidades del Pacífico
+          </h2>
+          <p id="origSubtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+            Los investigadores hallaron decenas de especies extremófilas que sobreviven sin luz solar gracias a reacciones químicas volcánicas a más de 3.000 metros de profundidad.
+          </p>
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <span id="origAuthor">Por Elena Morales</span>
+            <span>•</span>
+            <span id="origDate">Actualizado el 2 de diciembre de 2026</span>
+          </div>
+          <div id="origBody" class="font-serif text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-300 space-y-4">
+            <p>Un equipo multidisciplinar compuesto por biólogos marinos y geólogos ha documentado por primera vez un complejo sistema de chimeneas hidrotermales en una dorsal oceánica poco explorada del Pacífico sur. El hallazgo, realizado mediante vehículos submarinos operados por control remoto, desafía las hipótesis previas sobre los límites térmicos y químicos de la vida compleja en la Tierra.</p>
+            <p>A diferencia de los ecosistemas superficiales que dependen estrictamente de la fotosíntesis, las comunidades biológicas observadas en este enclave prosperan mediante la quimiosíntesis. Bacterias especializadas metabolizan el sulfuro de hidrógeno y el metano que emanan de las grietas corticales, constituyendo la base trófica de gusanos tubícolas gigantes, moluscos translúcidos y crustáceos ciegos.</p>
+            <p>Los científicos subrayan la urgencia de establecer protocolos de conservación internacional antes de que la minería submarina de aguas profundas pueda alterar irreversiblemente estos santuarios biológicos cuya biodiversidad apenas comenzamos a comprender.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Adapted / Translated Website Page -->
+      <section id="adaptedPane" class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border-2 border-brand-500/30 dark:border-brand-500/40 shadow-md overflow-hidden relative">
+        <!-- Adapted Header -->
+        <div class="bg-brand-50/80 dark:bg-brand-950/50 px-4 py-2.5 border-b border-brand-100 dark:border-brand-900/60 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="adaptedLevelBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-brand-600 text-white">A2</span>
+            <span id="adaptedLangLabel" class="text-xs font-semibold uppercase tracking-wider text-brand-800 dark:text-brand-300">Spanish • Adapted Page</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="copyAdaptedBtn" type="button" title="Copy adapted text" class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-xs font-medium flex items-center gap-1.5 transition">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden absolute inset-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center min-h-[260px]">
+          <div class="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-900/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3 animate-bounce">
+            <i class="fa-solid fa-language text-2xl"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Translating & Adjusting CEFR Level...</h3>
+          <p id="loadingSubtext" class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">
+            Rewriting grammar, simplifying complex clauses, and extracting key vocabulary for level A2.
+          </p>
+        </div>
+
+        <!-- Adapted Article Content -->
+        <div id="adaptedArticleContainer" class="p-4 sm:p-8 lg:max-h-[75vh] lg:overflow-y-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="adaptedCategory" class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
+              CIENCIA • EL OCÉANO
+            </span>
+          </div>
+
+          <h2 id="adaptedTitle" class="font-serif text-xl sm:text-3xl font-bold leading-tight text-slate-900 dark:text-white">
+            Un grupo de científicos descubre nueva vida en el fondo del océano Pacífico
+          </h2>
+
+          <p id="adaptedSubtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+            Los expertos encontraron muchos animales especiales. Estos animales viven sin luz del sol a 3.000 metros bajo el agua.
+          </p>
+
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <span id="adaptedMeta">Adaptado al nivel A2 • Español</span>
+          </div>
+
+          <div id="adaptedBody" class="font-serif text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-200 space-y-4">
+            <p>Un equipo de científicos del mar estudió una zona profunda del océano Pacífico. Allí, ellos vieron un sistema nuevo de agua muy caliente que sale de la tierra. Usaron robots submarinos con cámaras para mirar este lugar.</p>
+            <p>Normalmente, las plantas y los animales necesitan la luz del sol para vivir. Pero aquí abajo está muy oscuro. Los animales de este lugar usan gases del volcán para tener energía. Por ejemplo, hay bacterias pequeñas, gusanos grandes y cangrejos blancos que no pueden ver.</p>
+            <p>Los científicos dicen que es muy importante proteger este lugar ahora. Ellos quieren cuidar el océano antes de que las empresas busquen metales en el fondo del mar.</p>
+          </div>
+
+          <!-- Inline Vocabulary Helper Card -->
+          <div id="vocabSectionContainer" class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-bookmark text-brand-500"></i>
+              Key Vocabulary & Grammar Notes for this Page
+            </h3>
+            <div id="vocabCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Visible on phones & tablets < lg) -->
+  <nav aria-label="Mobile Reader Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 shadow-lg">
+    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+      <button id="mobileTabAdapted" type="button" class="mobile-tab-btn py-2 px-3 rounded-xl bg-brand-600 text-white text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+        <i class="fa-solid fa-book-open text-sm"></i>
+        <span>Adapted</span>
+      </button>
+      <button id="mobileTabOriginal" type="button" class="mobile-tab-btn py-2 px-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+        <i class="fa-solid fa-newspaper text-sm"></i>
+        <span>Original</span>
+      </button>
+      <button id="mobileTabVocab" type="button" class="mobile-tab-btn py-2 px-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+        <i class="fa-solid fa-spell-check text-sm"></i>
+        <span>Vocab (<span id="mobileVocabBadge">4</span>)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal for Pasting Custom Text or Raw Website Content -->
+  <div id="pasteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base">Paste Article or Web Page Text</h3>
+        <button id="closePasteModalBtn" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          If a website blocks direct fetching or paywalls its content, paste the article headline and paragraphs below. LinguaLevel will load it into the reader and translate it to your chosen CEFR level.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Article Title</label>
+          <input id="customTitleInput" type="text" placeholder="Enter headline..." class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Article Paragraphs</label>
+          <textarea id="customBodyInput" rows="6" placeholder="Paste full article text here..." class="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button id="cancelPasteBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+        <button id="applyPasteBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">Load & Adapt Text</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & SAMPLE DATA
+    // =========================================================================
+    const CEFR_DESCRIPTIONS = {
+      A1: '<strong>A1 (Beginner):</strong> Very basic phrases, present tense, concrete nouns, and ultra-short sentences.',
+      A2: '<strong>A2 (Elementary):</strong> Short, clear sentences using everyday high-frequency vocabulary and simple past/future.',
+      B1: '<strong>B1 (Intermediate):</strong> Connected paragraphs, standard news vocabulary, clear main points without obscure idioms.',
+      B2: '<strong>B2 (Upper-Intermediate):</strong> Detailed arguments, varied connectors, natural phrasing, and moderate nuance.',
+      C1: '<strong>C1 (Advanced):</strong> Sophisticated vocabulary, complex grammatical structures, and rich stylistic precision.',
+      C2: '<strong>C2 (Mastery):</strong> Native-level literary/journalistic nuance, idiomatic expressions, and full complexity.'
+    };
+
+    const SAMPLE_PAGES = {
+      'spanish-news': {
+        url: 'https://elpais.com/ciencia/2026-12-02/descubren-un-nuevo-ecosistema-submarino.html',
+        domain: 'elpais.com',
+        category: 'CIENCIA • OCEANOGRAFÍA',
+        title: 'Una expedición internacional descubre un ecosistema hidrotermal inédito en las profundidades del Pacífico',
+        subtitle: 'Los investigadores hallaron decenas de especies extremófilas que sobreviven sin luz solar gracias a reacciones químicas volcánicas a más de 3.000 metros de profundidad.',
+        author: 'Por Elena Morales',
+        date: 'Actualizado el 2 de diciembre de 2026',
+        targetLang: 'Spanish',
+        level: 'A2',
+        paragraphs: [
+          'Un equipo multidisciplinar compuesto por biólogos marinos y geólogos ha documentado por primera vez un complejo sistema de chimeneas hidrotermales en una dorsal oceánica poco explorada del Pacífico sur. El hallazgo, realizado mediante vehículos submarinos operados por control remoto, desafía las hipótesis previas sobre los límites térmicos y químicos de la vida compleja en la Tierra.',
+          'A diferencia de los ecosistemas superficiales que dependen estrictamente de la fotosíntesis, las comunidades biológicas observadas en este enclave prosperan mediante la quimiosíntesis. Bacterias especializadas metabolizan el sulfuro de hidrógeno y el metano que emanan de las grietas corticales, constituyendo la base trófica de gusanos tubícolas gigantes, moluscos translúcidos y crustáceos ciegos.',
+          'Los científicos subrayan la urgencia de establecer protocolos de conservación internacional antes de que la minería submarina de aguas profundas pueda alterar irreversiblemente estos santuarios biológicos cuya biodiversidad apenas comenzamos a comprender.'
+        ]
+      },
+      'french-culture': {
+        url: 'https://www.lemonde.fr/culture/article/2026/12/02/les-bibliotheques-municipales-reinventent-leur-role-social.html',
+        domain: 'lemonde.fr',
+        category: 'CULTURE • SOCIÉTÉ',
+        title: 'Les bibliothèques municipales réinventent leur rôle social face au tout-numérique',
+        subtitle: 'Loin de n’être que des lieux de prêt de livres, ces espaces publics deviennent des refuges culturels et des ateliers d’apprentissage intergénérationnels.',
+        author: 'Par Camille Laurent',
+        date: 'Publié le 2 décembre 2026',
+        targetLang: 'French',
+        level: 'A2',
+        paragraphs: [
+          'Alors que la lecture sur écran semblait menacer la fréquentation des médiathèques il y a une décennie, les statistiques récentes témoignent d’un engouement renouvelé pour ces lieux de proximité. Dans les grandes métropoles comme dans les communes rurales, les usagers recherchent avant tout un espace gratuit, chaleureux et propice à la concentration.',
+          'Pour répondre à ces attentes contemporaines, les collectivités territoriales ont considérablement diversifié leur offre : prêt d’instruments de musique, ateliers de réparation d’objets, initiation au numérique pour les seniors et clubs de conversation linguistique rythment désormais la semaine des bibliothécaires.',
+          'Cette métamorphose confirme que la bibliothèque demeure l’un des derniers bastions de la démocratie culturelle, accessible à tous sans condition de ressources.'
+        ]
+      },
+      'english-tech': {
+        url: 'https://www.theverge.com/2026/12/2/solid-state-batteries-grid-storage-breakthrough',
+        domain: 'theverge.com',
+        category: 'ENERGY & CLIMATE',
+        title: 'Next-generation sodium-ion grid batteries are quietly transforming renewable energy storage',
+        subtitle: 'Free from scarce lithium and cobalt supplies, massive utility-scale battery parks are beginning to stabilize wind and solar power across Europe.',
+        author: 'By Marcus Vance',
+        date: 'December 2, 2026',
+        targetLang: 'Spanish',
+        level: 'B1',
+        paragraphs: [
+          'For years, the transition toward 100 percent renewable electricity faced a stubborn bottleneck: storing surplus solar and wind energy generated during peak weather windows for use during calm, overcast evenings. Conventional lithium-ion installations proved effective, yet their reliance on expensive mineral supply chains limited rapid deployment.',
+          'Now, several European utility operators have commissioned grid-scale storage facilities powered by sodium-ion chemistry. Because sodium can be harvested inexpensively from ordinary salt, manufacturing costs have dropped substantially while eliminating thermal runaway fire risks.',
+          'Energy analysts note that pairing affordable sodium storage with regional high-voltage transmission lines could drastically reduce fossil-fuel backup generation before the end of the decade.'
+        ]
+      }
+    };
+
+    const INITIAL_VOCAB = [
+      { term: 'el fondo del mar', translation: 'the bottom of the sea / seabed', note: 'Simpler A2 phrase replacing "profundidades oceánicas"' },
+      { term: 'científicos', translation: 'scientists', note: 'High-frequency noun' },
+      { term: 'oscuro', translation: 'dark', note: 'Adjective describing lack of light' },
+      { term: 'proteger', translation: 'to protect', note: 'Infinitive verb used after "es importante + infinitive"' }
+    ];
+
+    let currentArticle = { ...SAMPLE_PAGES['spanish-news'] };
+    let currentView = 'split'; // 'split' | 'adapted' | 'vocab'
+
+    // =========================================================================
+    // 2. DOM REFERENCES
+    // =========================================================================
+    const urlInput = document.getElementById('urlInput');
+    const targetLangSelect = document.getElementById('targetLangSelect');
+    const cefrLevelSelect = document.getElementById('cefrLevelSelect');
+    const translatePageBtn = document.getElementById('translatePageBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const levelExplainer = document.getElementById('levelExplainer');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingSubtext = document.getElementById('loadingSubtext');
+
+    // Original Pane DOM
+    const originalDomainLabel = document.getElementById('originalDomainLabel');
+    const origCategory = document.getElementById('origCategory');
+    const origTitle = document.getElementById('origTitle');
+    const origSubtitle = document.getElementById('origSubtitle');
+    const origAuthor = document.getElementById('origAuthor');
+    const origDate = document.getElementById('origDate');
+    const origBody = document.getElementById('origBody');
+
+    // Adapted Pane DOM
+    const adaptedLevelBadge = document.getElementById('adaptedLevelBadge');
+    const adaptedLangLabel = document.getElementById('adaptedLangLabel');
+    const adaptedCategory = document.getElementById('adaptedCategory');
+    const adaptedTitle = document.getElementById('adaptedTitle');
+    const adaptedSubtitle = document.getElementById('adaptedSubtitle');
+    const adaptedMeta = document.getElementById('adaptedMeta');
+    const adaptedBody = document.getElementById('adaptedBody');
+    const vocabCardsGrid = document.getElementById('vocabCardsGrid');
+    const vocabCountBadge = document.getElementById('vocabCountBadge');
+
+    // =========================================================================
+    // 3. UI HELPERS & NOTIFICATIONS
+    // =========================================================================
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      icon.className = isError
+        ? 'fa-solid fa-triangle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    document.getElementById('closeToastBtn').addEventListener('click', () => {
+      document.getElementById('toastBanner').classList.add('hidden');
+    });
+
+    function setStatus(text, type = 'ready') {
+      const styles = {
+        ready: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+        loading: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+        error: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+      };
+      const dotColors = {
+        ready: 'bg-emerald-500',
+        loading: 'bg-amber-500 animate-ping',
+        error: 'bg-rose-500'
+      };
+      statusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${styles[type] || styles.ready}`;
+      statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[type] || dotColors.ready}"></span>${text}`;
+    }
+
+    function renderOriginalArticle(article) {
+      originalDomainLabel.textContent = article.domain || 'Web Page';
+      origCategory.textContent = article.category || 'ARTICLE';
+      origTitle.textContent = article.title;
+      origSubtitle.textContent = article.subtitle || '';
+      origSubtitle.style.display = article.subtitle ? 'block' : 'none';
+      origAuthor.textContent = article.author || 'Web Source';
+      origDate.textContent = article.date || '';
+      origBody.innerHTML = article.paragraphs
+        .map(p => `<p>${escapeHtml(p)}</p>`)
+        .join('');
+    }
+
+    function renderVocabCards(vocabList) {
+      vocabCountBadge.textContent = vocabList.length;
+      const mobileVocabBadge = document.getElementById('mobileVocabBadge');
+      if (mobileVocabBadge) mobileVocabBadge.textContent = vocabList.length;
+      if (!vocabList.length) {
+        vocabCardsGrid.innerHTML = `<p class="text-xs text-slate-400 col-span-2">No vocabulary notes extracted.</p>`;
+        return;
+      }
+      vocabCardsGrid.innerHTML = vocabList.map(item => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-bold text-sm text-brand-700 dark:text-brand-300">${escapeHtml(item.term)}</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(item.translation)}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(item.note)}</p>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. WEB PAGE EXTRACTION & GEMINI API ADAPTATION
+    // =========================================================================
+    function normalizeUrl(rawUrl) {
+      let cleaned = rawUrl.trim();
+      if (!cleaned) return '';
+      if (!/^https?:\/\//i.test(cleaned)) {
+        cleaned = 'https://' + cleaned;
+      }
+      return cleaned;
+    }
+
+    async function fetchWebPageContent(rawUrl) {
+      const url = normalizeUrl(rawUrl);
+      urlInput.value = url;
+
+      // Check if URL matches one of our built-in samples first
+      const matchedSample = Object.values(SAMPLE_PAGES).find(s => s.url === url);
+      if (matchedSample) {
+        return matchedSample;
+      }
+
+      let domain = 'Web Page';
+      let slugKeywords = '';
+      try {
+        const parsedUrl = new URL(url);
+        domain = parsedUrl.hostname.replace(/^www\./, '');
+        slugKeywords = decodeURIComponent(parsedUrl.pathname)
+          .replace(/[-_/]+/g, ' ')
+          .replace(/\b\d+\b/g, ' ')
+          .replace(/\.[a-z]+$/i, '')
+          .trim();
+      } catch (e) {
+        throw new Error('Please enter a valid website URL (e.g., https://elpais.com/...).');
+      }
+
+      // Strategy 1: Public CORS proxies (AllOrigins & CodeTabs)
+      const proxies = [
+        {
+          buildUrl: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+          extractHtml: async (res) => (await res.json())?.contents
+        },
+        {
+          buildUrl: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+          extractHtml: async (res) => await res.text()
+        }
+      ];
+
+      for (const proxy of proxies) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          const response = await fetch(proxy.buildUrl(url), { signal: controller.signal });
+          clearTimeout(timer);
+          if (response.ok) {
+            const html = await proxy.extractHtml(response);
+            if (html && html.length > 250) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(html, 'text/html');
+              doc.querySelectorAll('script, style, nav, footer, header, aside, iframe, noscript, form').forEach(el => el.remove());
+
+              const title =
+                doc.querySelector('meta[property="og:title"]')?.getAttribute('content') ||
+                doc.querySelector('h1')?.textContent?.trim() ||
+                doc.title ||
+                domain;
+
+              const subtitle =
+                doc.querySelector('meta[property="og:description"]')?.getAttribute('content') ||
+                doc.querySelector('meta[name="description"]')?.getAttribute('content') ||
+                '';
+
+              const rawParagraphs = Array.from(doc.querySelectorAll('article p, main p, p'))
+                .map(p => p.textContent.replace(/\s+/g, ' ').trim())
+                .filter(text => text.length > 45);
+
+              const uniqueParagraphs = [...new Set(rawParagraphs)].slice(0, 14);
+              if (uniqueParagraphs.length > 0) {
+                return {
+                  url,
+                  domain,
+                  category: domain.toUpperCase(),
+                  title,
+                  subtitle,
+                  author: 'Extracted from Web Page',
+                  date: new Date().toLocaleDateString(),
+                  paragraphs: uniqueParagraphs
+                };
+              }
+            }
+          }
+        } catch (e) {
+          // Try next proxy
+        }
+      }
+
+      // Strategy 2: Reconstruct article from URL & slug keywords via Gemini if site blocks CORS
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const extractPayload = {
+        contents: [{
+          parts: [{
+            text: `Reconstruct the news article or web page content represented by this URL: ${url} (Website: ${domain}, Topic keywords: "${slugKeywords || domain}") in its original language. Return JSON with title, subtitle, and 3-5 realistic, informative paragraphs.`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING" },
+              subtitle: { type: "STRING" },
+              paragraphs: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: ["title", "subtitle", "paragraphs"]
+          }
+        }
+      };
+
+      const genResult = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(extractPayload)
+      });
+
+      const rawText = genResult?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (rawText) {
+        const parsed = JSON.parse(rawText);
+        if (parsed.paragraphs && parsed.paragraphs.length > 0) {
+          return {
+            url,
+            domain,
+            category: domain.toUpperCase(),
+            title: parsed.title || slugKeywords || domain,
+            subtitle: parsed.subtitle || '',
+            author: domain,
+            date: new Date().toLocaleDateString(),
+            paragraphs: parsed.paragraphs
+          };
+        }
+      }
+
+      throw new Error('Could not load this page.');
+    }
+
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function adaptArticleWithGemini(article, targetLanguage, cefrLevel) {
+      const apiKey = ""; // Provided automatically in runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are an expert language teacher and CEFR curriculum designer.
+Your task is to translate and adapt an entire web page article into ${targetLanguage} strictly calibrated to CEFR level ${cefrLevel}.
+
+Guidelines for CEFR ${cefrLevel}:
+- A1: Use only the most basic everyday words, simple present tense, and very short, direct sentences (5-10 words). Explain complex concepts with simple concrete words.
+- A2: Use high-frequency everyday vocabulary, simple past/future tenses, and clear, uncomplicated sentences. Avoid rare idioms or dense subordinate clauses.
+- B1: Use standard clear language, connected paragraphs, and accessible news vocabulary while preserving all key facts.
+- B2: Use natural, fluent phrasing, richer connectors, and detailed explanations appropriate for upper-intermediate learners.
+- C1: Use sophisticated, nuanced vocabulary and complex grammatical structures.
+- C2: Use native-level journalistic eloquence, rich idioms, and complete stylistic precision.
+
+Preserve the factual meaning of every paragraph while rewriting the grammar and vocabulary to fit ${cefrLevel} in ${targetLanguage}. Also extract 4 to 6 helpful vocabulary items or grammar notes from your adapted text.`;
+
+      const userPrompt = JSON.stringify({
+        targetLanguage,
+        cefrLevel,
+        category: article.category,
+        title: article.title,
+        subtitle: article.subtitle,
+        paragraphs: article.paragraphs
+      });
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              adaptedCategory: { type: "STRING" },
+              adaptedTitle: { type: "STRING" },
+              adaptedSubtitle: { type: "STRING" },
+              adaptedParagraphs: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              vocabulary: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    term: { type: "STRING", description: "Word or phrase in the target language" },
+                    translation: { type: "STRING", description: "Brief English meaning" },
+                    note: { type: "STRING", description: "Why this fits the CEFR level or grammar tip" }
+                  },
+                  required: ["term", "translation", "note"]
+                }
+              }
+            },
+            required: ["adaptedCategory", "adaptedTitle", "adaptedSubtitle", "adaptedParagraphs", "vocabulary"]
+          }
+        }
+      };
+
+      const result = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('No response received from Gemini.');
+      }
+
+      return JSON.parse(rawText);
+    }
+
+    // =========================================================================
+    // 5. MAIN WORKFLOW CONTROLLER
+    // =========================================================================
+    async function runPageAdaptation(useCurrentArticle = false) {
+      const targetLang = targetLangSelect.value;
+      const level = cefrLevelSelect.value;
+      const inputUrl = normalizeUrl(urlInput.value);
+
+      loadingOverlay.classList.remove('hidden');
+      loadingSubtext.textContent = `Fetching page and rewriting into ${targetLang} at CEFR ${level}...`;
+      setStatus(`Adapting to ${level}...`, 'loading');
+      translatePageBtn.disabled = true;
+      translatePageBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      try {
+        // Step 1: Fetch URL if not using already loaded/pasted article
+        if (!useCurrentArticle && inputUrl && inputUrl !== currentArticle.url) {
+          loadingSubtext.textContent = `Loading content from ${inputUrl}...`;
+          const fetched = await fetchWebPageContent(inputUrl);
+          currentArticle = fetched;
+          renderOriginalArticle(currentArticle);
+        }
+
+        // Step 2: Translate & Adapt to CEFR Level via Gemini
+        loadingSubtext.textContent = `Calibrating grammar & vocabulary to ${targetLang} (${level})...`;
+        const adapted = await adaptArticleWithGemini(currentArticle, targetLang, level);
+
+        // Step 3: Render Adapted Output
+        adaptedLevelBadge.textContent = level;
+        adaptedLangLabel.textContent = `${targetLang} • Adapted Page`;
+        adaptedCategory.textContent = adapted.adaptedCategory || currentArticle.category;
+        adaptedTitle.textContent = adapted.adaptedTitle;
+        adaptedSubtitle.textContent = adapted.adaptedSubtitle || '';
+        adaptedSubtitle.style.display = adapted.adaptedSubtitle ? 'block' : 'none';
+        adaptedMeta.textContent = `Adapted to CEFR Level ${level} • ${targetLang}`;
+
+        adaptedBody.innerHTML = adapted.adaptedParagraphs
+          .map(p => `<p>${escapeHtml(p)}</p>`)
+          .join('');
+
+        renderVocabCards(adapted.vocabulary || []);
+        setStatus(`Adapted (${targetLang} • ${level})`, 'ready');
+        showToast(`Page successfully translated & adapted to ${targetLang} (${level})!`);
+      } catch (err) {
+        console.error(err);
+        setStatus('Extraction / Adaptation Error', 'error');
+        showToast(
+          `${err.message} Tip: Click "Paste Text" in the URL bar to paste any article directly.`,
+          true
+        );
+      } finally {
+        loadingOverlay.classList.add('hidden');
+        translatePageBtn.disabled = false;
+        translatePageBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    translatePageBtn.addEventListener('click', () => {
+      const inputUrl = normalizeUrl(urlInput.value);
+      // If user kept the same URL, re-adapt the current article (e.g., changed level from A2 to B1)
+      const useCurrent = !inputUrl || inputUrl === currentArticle.url;
+      runPageAdaptation(useCurrent);
+    });
+
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runPageAdaptation(false);
+      }
+    });
+
+    cefrLevelSelect.addEventListener('change', () => {
+      const lvl = cefrLevelSelect.value;
+      levelExplainer.innerHTML = CEFR_DESCRIPTIONS[lvl] || '';
+    });
+
+    // Sample buttons
+    document.querySelectorAll('.sample-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-sample');
+        const sample = SAMPLE_PAGES[key];
+        if (!sample) return;
+        currentArticle = { ...sample };
+        urlInput.value = sample.url;
+        targetLangSelect.value = sample.targetLang;
+        cefrLevelSelect.value = sample.level;
+        levelExplainer.innerHTML = CEFR_DESCRIPTIONS[sample.level];
+        renderOriginalArticle(currentArticle);
+        runPageAdaptation(true);
+      });
+    });
+
+    // View Toggles (Split / Adapted Only / Vocab Focus)
+    const originalPane = document.getElementById('originalPane');
+    const adaptedPane = document.getElementById('adaptedPane');
+    const viewButtons = document.querySelectorAll('.view-toggle-btn');
+
+    function updateViewMode(mode) {
+      currentView = mode;
+      viewButtons.forEach(b => {
+        b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+        b.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+
+      const activeBtn =
+        mode === 'split' ? document.getElementById('viewSplitBtn') :
+        mode === 'adapted' ? document.getElementById('viewAdaptedBtn') :
+        document.getElementById('viewVocabBtn');
+
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+      }
+
+      // Sync mobile bottom nav state
+      const mobileTabs = {
+        adapted: document.getElementById('mobileTabAdapted'),
+        original: document.getElementById('mobileTabOriginal'),
+        vocab: document.getElementById('mobileTabVocab')
+      };
+      Object.values(mobileTabs).forEach(tab => {
+        if (!tab) return;
+        tab.classList.remove('bg-brand-600', 'text-white');
+        tab.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      const activeMobileKey = mode === 'original' ? 'original' : mode === 'vocab' ? 'vocab' : 'adapted';
+      if (mobileTabs[activeMobileKey]) {
+        mobileTabs[activeMobileKey].classList.add('bg-brand-600', 'text-white');
+        mobileTabs[activeMobileKey].classList.remove('text-slate-600', 'dark:text-slate-300');
+      }
+
+      if (mode === 'split') {
+        originalPane.classList.remove('hidden', 'lg:col-span-12');
+        originalPane.classList.add('hidden', 'lg:block', 'lg:col-span-6');
+        adaptedPane.classList.remove('hidden', 'lg:col-span-12');
+        adaptedPane.classList.add('lg:col-span-6');
+      } else if (mode === 'original') {
+        originalPane.classList.remove('hidden', 'lg:col-span-6');
+        originalPane.classList.add('block', 'lg:col-span-12');
+        adaptedPane.classList.add('hidden');
+      } else if (mode === 'adapted') {
+        originalPane.classList.add('hidden');
+        originalPane.classList.remove('block', 'lg:block');
+        adaptedPane.classList.remove('hidden', 'lg:col-span-6');
+        adaptedPane.classList.add('lg:col-span-12');
+      } else if (mode === 'vocab') {
+        originalPane.classList.add('hidden');
+        originalPane.classList.remove('block', 'lg:block');
+        adaptedPane.classList.remove('hidden', 'lg:col-span-6');
+        adaptedPane.classList.add('lg:col-span-12');
+        document.getElementById('vocabSectionContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('viewSplitBtn').addEventListener('click', () => updateViewMode('split'));
+    document.getElementById('viewAdaptedBtn').addEventListener('click', () => updateViewMode('adapted'));
+    document.getElementById('viewVocabBtn').addEventListener('click', () => updateViewMode('vocab'));
+
+    // Mobile Bottom Navigation Listeners
+    document.getElementById('mobileTabAdapted').addEventListener('click', () => {
+      updateViewMode('adapted');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('mobileTabOriginal').addEventListener('click', () => {
+      updateViewMode('original');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('mobileTabVocab').addEventListener('click', () => {
+      updateViewMode('vocab');
+    });
+
+    // Collapsible Mobile Header Controls
+    const mobileCollapseBtn = document.getElementById('mobileHeaderCollapseBtn');
+    const headerControlsPanel = document.getElementById('headerControlsPanel');
+    const samplePresetsBar = document.getElementById('samplePresetsBar');
+    const mobileCollapseIcon = document.getElementById('mobileCollapseIcon');
+    const mobileCollapseText = document.getElementById('mobileCollapseText');
+    let mobileControlsCollapsed = false;
+
+    mobileCollapseBtn.addEventListener('click', () => {
+      mobileControlsCollapsed = !mobileControlsCollapsed;
+      if (mobileControlsCollapsed) {
+        headerControlsPanel.classList.add('hidden', 'lg:flex');
+        samplePresetsBar.classList.add('hidden', 'lg:flex');
+        mobileCollapseIcon.className = 'fa-solid fa-chevron-down';
+        mobileCollapseText.textContent = 'Controls';
+      } else {
+        headerControlsPanel.classList.remove('hidden');
+        samplePresetsBar.classList.remove('hidden');
+        mobileCollapseIcon.className = 'fa-solid fa-chevron-up';
+        mobileCollapseText.textContent = 'Hide';
+      }
+    });
+
+    // Copy Adapted Text
+    document.getElementById('copyAdaptedBtn').addEventListener('click', () => {
+      const textToCopy = `${adaptedTitle.textContent}\n\n${adaptedSubtitle.textContent}\n\n${adaptedBody.innerText}`;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('Adapted article copied to clipboard!');
+    });
+
+    // Paste Modal Logic
+    const pasteModal = document.getElementById('pasteModal');
+    const customTitleInput = document.getElementById('customTitleInput');
+    const customBodyInput = document.getElementById('customBodyInput');
+
+    document.getElementById('openPasteModalBtn').addEventListener('click', () => {
+      pasteModal.classList.remove('hidden');
+      customTitleInput.focus();
+    });
+
+    const closeModal = () => pasteModal.classList.add('hidden');
+    document.getElementById('closePasteModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelPasteBtn').addEventListener('click', closeModal);
+
+    document.getElementById('applyPasteBtn').addEventListener('click', () => {
+      const title = customTitleInput.value.trim() || 'Custom Pasted Article';
+      const rawBody = customBodyInput.value.trim();
+      if (!rawBody) {
+        showToast('Please paste some article text first.', true);
+        return;
+      }
+
+      const paragraphs = rawBody
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      currentArticle = {
+        url: 'custom://pasted-article',
+        domain: 'Pasted Text',
+        category: 'CUSTOM ARTICLE',
+        title,
+        subtitle: '',
+        author: 'User Input',
+        date: new Date().toLocaleDateString(),
+        paragraphs
+      };
+
+      urlInput.value = '';
+      renderOriginalArticle(currentArticle);
+      closeModal();
+      runPageAdaptation(true);
+    });
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+    document.getElementById('themeToggleDesktop').addEventListener('click', toggleDarkMode);
+    document.getElementById('themeToggleMobile').addEventListener('click', toggleDarkMode);
+
+    // Initialize default vocabulary cards on load
+    renderVocabCards(INITIAL_VOCAB);
+  </script>
+</body>
+</html>
